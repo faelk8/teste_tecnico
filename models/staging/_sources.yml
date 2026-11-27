@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: raw
+    description: Arquivos originais entregues no teste técnico.
+    schema: main
+    tables:
+      - name: clients
+        description: Cadastro bruto de clientes carregado por dbt seed.
+      - name: transactions
+        description: Compras e vendas brutas carregadas por dbt seed.

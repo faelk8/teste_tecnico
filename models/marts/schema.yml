@@ -1,0 +1,133 @@
+version: 2
+models:
+  - name: int_transactions
+    description: Transações enriquecidas com valores bruto e líquido conforme a operação.
+    columns:
+      - name: transaction_id
+        description: Identificador único da transação.
+        tests: [not_null, unique]
+      - name: client_id
+        description: Identificador do cliente.
+        tests: [not_null]
+      - name: asset_ticker
+        description: Código de negociação do ativo.
+        tests: [not_null]
+      - name: operation
+        description: Compra ou venda.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BUY', 'SELL']
+      - name: quantity
+        description: Quantidade positiva negociada.
+        tests: [not_null]
+      - name: unit_price
+        description: Preço por unidade.
+        tests: [not_null]
+      - name: gross_amount
+        description: Valor da transação antes da aplicação do sinal.
+        tests: [not_null]
+      - name: transaction_date
+        description: Data da transação.
+        tests: [not_null]
+      - name: operation_sign
+        description: Sinal positivo para compra e negativo para venda.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, -1]
+      - name: signed_quantity
+        description: Quantidade assinada pela operação.
+        tests: [not_null]
+      - name: signed_amount
+        description: Valor financeiro assinado pela operação.
+        tests: [not_null]
+
+  - name: dim_clients
+    description: Dimensão analítica de clientes válidos.
+    columns:
+      - name: client_id
+        description: Chave única do cliente.
+        tests: [not_null, unique]
+      - name: client_name
+        description: Nome completo do cliente.
+        tests: [not_null]
+      - name: city
+        description: Cidade do cliente.
+        tests: [not_null]
+      - name: state
+        description: Unidade federativa do cliente.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']
+      - name: created_at
+        description: Data de criação do cadastro.
+        tests: [not_null]
+
+  - name: fact_transactions
+    description: Fato incremental de transações válidas, uma linha por identificador.
+    columns:
+      - name: transaction_id
+        description: Chave única da transação.
+        tests: [not_null, unique]
+      - name: client_id
+        description: Chave do cliente que realizou a operação.
+        tests: [not_null]
+      - name: asset_ticker
+        description: Código de negociação do ativo.
+        tests: [not_null]
+      - name: operation
+        description: Compra ou venda.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['BUY', 'SELL']
+      - name: quantity
+        description: Quantidade positiva negociada.
+        tests: [not_null]
+      - name: unit_price
+        description: Preço unitário da operação.
+        tests: [not_null]
+      - name: gross_amount
+        description: Valor bruto da operação.
+        tests: [not_null]
+      - name: transaction_date
+        description: Data usada como cursor de processamento incremental.
+        tests: [not_null]
+      - name: operation_sign
+        description: Sinal positivo para compra e negativo para venda.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, -1]
+      - name: signed_quantity
+        description: Quantidade assinada.
+        tests: [not_null]
+      - name: signed_amount
+        description: Valor financeiro assinado.
+        tests: [not_null]
+
+  - name: mart_client_portfolio
+    description: Posição líquida atual agregada por cliente e ativo.
+    columns:
+      - name: client_id
+        description: Identificador do cliente.
+        tests: [not_null]
+      - name: asset_ticker
+        description: Código do ativo da posição.
+        tests: [not_null]
+      - name: net_quantity
+        description: Compras menos vendas em quantidade.
+        tests: [not_null]
+      - name: net_amount
+        description: Compras menos vendas em valor financeiro.
+        tests: [not_null]
+      - name: last_transaction_date
+        description: Data da movimentação mais recente no ativo.
+        tests: [not_null]

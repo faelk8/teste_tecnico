@@ -1,0 +1,7 @@
+clube_do_valor:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: target/clube_do_valor.duckdb
+      threads: 2

@@ -1,0 +1,21 @@
+name: clube_do_valor
+version: "1.0.0"
+config-version: 2
+profile: clube_do_valor
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: ["target", "dbt_packages"]
+models:
+  clube_do_valor:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+seeds:
+  clube_do_valor:
+    +quote_columns: false
